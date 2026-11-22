@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-white text-neutral-900 font-sans antialiased; }
+  h1, h2, h3 { @apply font-serif tracking-tight; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-neutral-900; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
