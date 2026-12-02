@@ -2,11 +2,10 @@ export const MODE_LABELS = { summary: "Plain language summary", risks: "Risky cl
 
 const loc = (l) => [l?.page ? `page ${l.page}` : null, l?.section].filter(Boolean).join(", ");
 const quote = (f) => (f.original_text ? `   Original: "${f.original_text}"${loc(f.evidence_location) ? ` (${loc(f.evidence_location)})` : ""}` : "");
-const status = (f) => `   Review: ${f.review_status}${f.quote_verified === false ? " (quote not found word-for-word)" : ""}`;
+const status = (f) => `   Review: ${f.review_status}`;
 
 export function toPlainText(a) {
-  const L = [`${a.document_name} - ${a.document_type}`, `${MODE_LABELS[a.mode]} - ${new Date(a.analyzed_at).toLocaleString()}`,
-    "AI-generated analysis. Not legal advice. Findings marked 'Pending Review' have not been verified by a person.", ""];
+  const L = [`${a.document_name} - ${a.document_type}`, `${MODE_LABELS[a.mode]} - ${new Date(a.analyzed_at).toLocaleString()}`, ""];
   const list = (title, items, line) => {
     if (!items?.length) return;
     L.push(title);

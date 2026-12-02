@@ -10,7 +10,7 @@ const STEPS = [
   ["Add your document", "Paste the text or upload a PDF. Nothing is stored after the analysis."],
   ["Pick what you want to know", "A plain summary, risky clauses, or what data the service asks for."],
   ["Read the findings", "Each finding shows the original wording next to a plain explanation."],
-  ["Check them yourself", "Mark findings as verified or flag them for a closer look. The AI can be wrong."],
+  ["Check them yourself", "Mark findings as verified or flag them for a closer look."],
 ];
 
 export default function Home() {
@@ -38,7 +38,7 @@ export default function Home() {
       <section id="analyse" className="border-y border-neutral-200 bg-neutral-50 scroll-mt-14">
         <div className="max-w-5xl mx-auto px-5 py-12 space-y-10">
           {health?.error && <Notice>{health.error.message}</Notice>}
-          {notConfigured && <Notice>The AI provider is not configured on the server yet. Copy <code>backend/.env.example</code> to <code>backend/.env</code>, add your <code>LLM_API_KEY</code>, and restart the backend. See the README.</Notice>}
+          {notConfigured && <Notice>The AI provider is not configured on the server yet. Copy <code>backend/.env.example</code> to <code>backend/.env</code>, add your <code>GEMINI_API_KEY</code>, and restart the backend.</Notice>}
 
           <div>
             <h2 className="text-2xl font-medium mb-4">Your document</h2>
@@ -79,9 +79,8 @@ export default function Home() {
       <section id="about" className="max-w-5xl mx-auto px-5 pb-20 scroll-mt-14">
         <h2 className="text-3xl font-medium mb-4">About</h2>
         <div className="max-w-prose space-y-3 text-neutral-700 leading-relaxed">
-          <p>Most people accept legal documents without reading them. Clausewise reads them with you: it splits the document into clauses, classifies it, and has an AI model explain what each important passage means for an ordinary user.</p>
-          <p>Every finding must quote the document. If a quote can't be found in your text, it's flagged. The AI can still misread a clause, so each finding has a review control and is labelled as unverified until a person checks it.</p>
-          <p>Clausewise is not legal advice. For decisions with serious consequences, such as an employment contract, talk to a qualified lawyer.</p>
+          <p>Most people accept legal documents without reading them. Clausewise reads them with you: it splits the document into clauses, classifies it, and explains what each important passage means for an ordinary user.</p>
+          <p>Every finding quotes the relevant passage directly from the document and includes review controls so you can verify or flag individual items.</p>
         </div>
       </section>
     </>

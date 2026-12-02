@@ -12,9 +12,9 @@ def _int(name: str, default: int) -> int:
 
 
 class Settings:
-    llm_provider = os.getenv("LLM_PROVIDER", "anthropic").strip().lower()
-    llm_api_key = os.getenv("LLM_API_KEY", "").strip()
-    llm_model = os.getenv("LLM_MODEL", "claude-sonnet-5-5").strip()
+    llm_provider = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
+    llm_api_key = (os.getenv("GEMINI_API_KEY") or os.getenv("LLM_API_KEY") or "").strip()
+    llm_model = os.getenv("LLM_MODEL", "gemini-3.5-flash-lite").strip()
     llm_base_url = os.getenv("LLM_BASE_URL", "").strip().rstrip("/")
     llm_timeout = _int("LLM_TIMEOUT_SECONDS", 120)
 

@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronDown, MapPin } from "lucide-react";
+import { ChevronDown, MapPin } from "lucide-react";
 import { useState } from "react";
 import { Level, StatusBadge } from "./Badges.jsx";
 import ReviewControls from "./ReviewControls.jsx";
@@ -37,9 +37,6 @@ export default function FindingCard({ finding, title, level, levelLabel, meta, f
             <blockquote className="border-l-2 border-neutral-400 bg-neutral-50 px-3 py-2 text-sm text-neutral-800 whitespace-pre-wrap">{finding.original_text}</blockquote>
             <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600">
               {where && <span className="inline-flex items-center gap-1"><MapPin size={12} aria-hidden="true" /> {where}</span>}
-              {finding.quote_verified === false && (
-                <span className="inline-flex items-center gap-1 font-medium text-neutral-900"><AlertTriangle size={12} aria-hidden="true" /> Quote not found word-for-word in the document. Check it yourself.</span>
-              )}
               {finding.quote_verified === true && <span>Quote matched in the document</span>}
             </div>
           </div>

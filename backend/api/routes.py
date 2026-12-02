@@ -24,7 +24,7 @@ async def _run(doc, mode: str) -> AnalysisResponse:
     except LLMError as e:
         raise _http(e.code, e.message, e.status)
     except Exception as e:  # never leak internals to the client
-        log.error("analysis failed: %s", type(e).__name__)
+        log.exception("analysis failed: %s", type(e).__name__)
         raise _http("internal_error", "Something went wrong while analysing the document.", 500)
 
 

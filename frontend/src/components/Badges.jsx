@@ -23,7 +23,7 @@ export function StatusBadge({ status }) {
   const [Icon, cls] = map[status] || map["Pending Review"];
   return (
     <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${cls}`}>
-      <Icon size={12} aria-hidden="true" /> {status === "Pending Review" ? "AI finding, not yet reviewed" : status}
+      <Icon size={12} aria-hidden="true" /> {status}
     </span>
   );
 }

@@ -1,6 +1,11 @@
 node_modules
 dist
 .env
+!.env.example
 .venv
+venv
+vev
+gemini_api_key.py
 __pycache__
+*.pyc
 .pytest_cache

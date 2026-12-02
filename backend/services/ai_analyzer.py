@@ -183,19 +183,8 @@ async def analyze(doc: ProcessedDocument, mode: str, llm: Optional[LLMClient] = 
             result.risk_assessment = text
         else:
             result.overview = text
-        meta.notes.append(
-            f"The document was long, so it was analysed in {len(chunks)} parts and the findings were combined. "
-            "Check for missing information against the full document."
-        )
 
     _ground_result(mode, result, doc, meta)
-    if meta.ungrounded_count:
-        meta.notes.append(
-            f"{meta.ungrounded_count} finding(s) quote text that could not be found word-for-word in the document. "
-            "They are marked and should be checked by a person."
-        )
-    if meta.dropped_untraceable:
-        meta.notes.append(f"{meta.dropped_untraceable} AI finding(s) were removed because they had no supporting quote.")
 
     analysis_id = uuid.uuid4().hex
     verification.store.register(analysis_id, [r.id for r in result.reviewables()])

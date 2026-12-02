@@ -26,7 +26,10 @@ async def classify(text: str, llm: LLMClient) -> str:
         raw = await llm.complete(SYSTEM, wrap_document(sample), max_tokens=100)
         label = str(parse_json(raw).get("document_type", "")).strip()
     except LLMError as e:
-        if e.code in ("llm_not_configured", "llm_auth", "llm_bad_config", "llm_rate_limited", "llm_timeout"):
+        if e.code in (
+            "llm_not_configured", "llm_auth", "llm_bad_config", "llm_model_not_found",
+            "llm_rate_limited", "llm_timeout", "llm_unreachable", "llm_unavailable",
+        ):
             raise
         return "Other legal document"
     except Exception:

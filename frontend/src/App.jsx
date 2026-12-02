@@ -16,7 +16,7 @@ export default function App() {
       </main>
       <footer className="border-t border-neutral-200 py-8 text-sm text-neutral-500">
         <p className="max-w-5xl mx-auto px-5">
-          Clausewise explains documents in plain language. It is not a law firm and does not give legal advice.
+          Clausewise explains documents in plain language.
         </p>
       </footer>
     </div>

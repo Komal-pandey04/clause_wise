@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Copy, FilePlus2, Info } from "lucide-react";
+import { ArrowLeft, Check, Copy, FilePlus2 } from "lucide-react";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import DataView from "../components/results/DataView.jsx";
@@ -7,7 +7,7 @@ import SummaryView from "../components/results/SummaryView.jsx";
 import { useAnalysis } from "../hooks/useAnalysis.jsx";
 import { submitReview } from "../services/api.js";
 import { MODE_LABELS, toPlainText } from "../services/format.js";
-import { reviewCounts, withStatus } from "../services/review.js";
+import { withStatus } from "../services/review.js";
 
 const INTRO = {
   summary: "Here is what this document says, in plain language. Expand any point to see the original wording it is based on.",
@@ -37,7 +37,6 @@ export default function Results() {
     catch { setErr("Copying isn't available in this browser."); }
   };
 
-  const counts = reviewCounts(result);
   const body = result.mode === "summary" ? <SummaryView data={result.summary} onReview={onReview} busy={busy} />
     : result.mode === "risks" ? <RisksView data={result.risks} onReview={onReview} busy={busy} />
     : <DataView data={result.data} onReview={onReview} busy={busy} />;
@@ -57,17 +56,6 @@ export default function Results() {
         {result.meta.page_count ? ` · ${result.meta.page_count} pages` : ""}
       </p>
       <p className="mt-4 text-neutral-700 max-w-prose">{INTRO[result.mode]}</p>
-
-      <div role="note" className="mt-6 flex gap-3 rounded-md border border-neutral-400 bg-neutral-50 p-4 text-sm">
-        <Info size={18} className="shrink-0 mt-0.5" aria-hidden="true" />
-        <div>
-          {counts.verified === 0
-            ? <p className="font-medium">This analysis was written by an AI and has not been independently verified.</p>
-            : <p className="font-medium">{counts.verified} of {counts.total} findings checked by a person{counts.needs ? `, ${counts.needs} flagged for further review` : ""}. The rest are AI-generated and unverified.</p>}
-          <p className="text-neutral-600 mt-1">It can misread or miss clauses and is not legal advice. Compare each finding with the original wording and mark it once you've checked it.</p>
-        </div>
-      </div>
-      {result.meta.notes.map((n, i) => <p key={i} className="mt-3 text-sm text-neutral-600">{n}</p>)}
       {err && <p role="alert" className="mt-3 text-sm font-medium">{err}</p>}
 
       {body}

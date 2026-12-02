@@ -115,3 +115,120 @@ def test_short_input_rejected():
 
 def test_parse_json_recovery():
     assert ai_analyzer.parse_json('Here: {"a": [1,2,],}')["a"] == [1, 2]
+
+
+@pytest.mark.asyncio
+async def test_gemini_llm_client(monkeypatch):
+    import httpx
+    import config
+    from services.llm_client import LLMClient, LLMError
+
+    captured = {}
+
+    class FakeResponse:
+        def __init__(self, status_code, payload):
+            self.status_code = status_code
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    class FakeAsyncClient:
+        def __init__(self, timeout=None):
+            captured["timeout"] = timeout
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def post(self, url, headers=None, json=None):
+            captured["url"] = url
+            captured["headers"] = headers
+            captured["json"] = json
+            return FakeResponse(200, {
+                "candidates": [{
+                    "content": {
+                        "parts": [
+                            {"text": "internal thinking", "thought": True},
+                            {"text": '{"document_type": "Terms and Conditions"}'},
+                        ]
+                    }
+                }]
+            })
+
+    monkeypatch.setattr(httpx, "AsyncClient", FakeAsyncClient)
+    monkeypatch.setattr(config.settings, "llm_provider", "gemini")
+    monkeypatch.setattr(config.settings, "llm_model", "gemini-3.5-flash-lite")
+    monkeypatch.setattr(config.settings, "llm_base_url", "")
+
+    # Empty key raises llm_not_configured
+    monkeypatch.setattr(config.settings, "llm_api_key", "")
+    with pytest.raises(LLMError) as exc:
+        await LLMClient().complete("sys", "usr", max_tokens=100)
+    assert exc.value.code == "llm_not_configured"
+
+    # Configured key calls Gemini generateContent and ignores thought parts
+    monkeypatch.setattr(config.settings, "llm_api_key", "test-gemini-key")
+    out = await LLMClient().complete("sys", "usr", max_tokens=100)
+    assert out == '{"document_type": "Terms and Conditions"}'
+    assert captured["url"] == "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
+    assert captured["headers"]["x-goog-api-key"] == "test-gemini-key"
+    assert captured["json"]["system_instruction"] == {"parts": [{"text": "sys"}]}
+    assert captured["json"]["generationConfig"]["maxOutputTokens"] == 2048
+    assert captured["json"]["generationConfig"]["responseMimeType"] == "application/json"
+
+    # Gemini 400 API_KEY_INVALID maps to llm_auth
+    async def bad_key_post(*args, **kwargs):
+        return FakeResponse(400, {"error": {"message": "API key not valid.", "details": [{"reason": "API_KEY_INVALID"}]}})
+
+    monkeypatch.setattr(FakeAsyncClient, "post", bad_key_post)
+    with pytest.raises(LLMError) as exc:
+        await LLMClient().complete("sys", "usr")
+    assert exc.value.code == "llm_auth"
+
+    # Gemini 404 maps to llm_model_not_found
+    async def not_found_post(*args, **kwargs):
+        return FakeResponse(404, {"error": {"code": 404, "message": "Model not found", "status": "NOT_FOUND"}})
+
+    monkeypatch.setattr(FakeAsyncClient, "post", not_found_post)
+    with pytest.raises(LLMError) as exc:
+        await LLMClient().complete("sys", "usr")
+    assert exc.value.code == "llm_model_not_found"
+
+    # Gemini 429 maps to llm_rate_limited
+    async def rate_limited_post(*args, **kwargs):
+        return FakeResponse(429, {"error": {"code": 429, "message": "Quota exceeded", "status": "RESOURCE_EXHAUSTED"}})
+
+    monkeypatch.setattr(FakeAsyncClient, "post", rate_limited_post)
+    with pytest.raises(LLMError) as exc:
+        await LLMClient().complete("sys", "usr")
+    assert exc.value.code == "llm_rate_limited"
+
+    # Gemini 503 maps to llm_unavailable
+    async def unavailable_post(*args, **kwargs):
+        return FakeResponse(503, {"error": {"code": 503, "message": "Overloaded", "status": "UNAVAILABLE"}})
+
+    monkeypatch.setattr(FakeAsyncClient, "post", unavailable_post)
+    with pytest.raises(LLMError) as exc:
+        await LLMClient().complete("sys", "usr")
+    assert exc.value.code == "llm_unavailable"
+
+    # Malformed candidate response maps to llm_bad_response
+    async def bad_body_post(*args, **kwargs):
+        return FakeResponse(200, {"candidates": []})
+
+    monkeypatch.setattr(FakeAsyncClient, "post", bad_body_post)
+    with pytest.raises(LLMError) as exc:
+        await LLMClient().complete("sys", "usr")
+    assert exc.value.code == "llm_bad_response"
+
+    # Network error maps to llm_unreachable
+    async def network_err_post(*args, **kwargs):
+        raise httpx.ConnectError("connection failed")
+
+    monkeypatch.setattr(FakeAsyncClient, "post", network_err_post)
+    with pytest.raises(LLMError) as exc:
+        await LLMClient().complete("sys", "usr")
+    assert exc.value.code == "llm_unreachable"
